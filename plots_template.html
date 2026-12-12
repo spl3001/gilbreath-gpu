@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gaps of gaps: results</title>
+<style>
+:root{color-scheme:light;--page:#f6f6f5;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e8e8e8;--s1:#257de0;--s2:#f47230}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--page:#111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--s1:#338ced;--s2:#e76624}}
+:root[data-theme=dark]{color-scheme:dark;--page:#111;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--s1:#338ced;--s2:#e76624}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+main{max-width:1200px;margin:0 auto;padding:28px 16px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 2px}
+p{margin:0 0 12px;color:var(--ink2);max-width:75ch}section{background:var(--surface);border-radius:10px;padding:20px;margin-top:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}.tile{background:var(--surface);border-radius:10px;padding:14px 16px}
+.tile b{display:block;font-size:26px;font-weight:600;line-height:1.25}.tile span{color:var(--ink2);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}.two section{min-width:0}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{fill:var(--ink2);font-size:12px}svg text.lab{fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--ink2);margin-bottom:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink2);border-radius:8px;box-shadow:0 2px 14px #0005;padding:8px 11px;font-size:13px;opacity:0;z-index:9;max-width:280px}#tip b{color:var(--ink);display:block}
+details{margin-top:10px;font-size:13px;color:var(--ink2)}.tw{max-height:260px;overflow:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:2px 16px 2px 0;text-align:right}
+.pic{overflow:auto;background:#101622;border-radius:8px}.pic img{display:block;margin:0 auto;image-rendering:pixelated}
+</style></head><body><main>
+<h1 id="h1">Gaps of gaps: results so far</h1><p id="sub"></p><div class="tiles" id="tiles"></div>
+<section><h2>A big gap draws a Sierpinski triangle</h2><p id="t5"></p><div class="pic"><img alt="Pixel picture of the triangle of differences below the deepest gap: an orange Sierpinski pattern on a blue background" src="data:image/png;base64,PNGDATA"></div></section>
+<section><h2>And this one fizzles</h2><p id="t6"></p><div class="pic"><img alt="The same picture for the 1198 gap, whose pattern dies out by row 439" src="data:image/png;base64,PNGTWO"></div></section>
+<section><h2>Depth vs gap: bigger gaps go deeper, with plenty of luck</h2><p id="t1"></p><div id="c1"></div></section>
+<section><h2>Depth vs size: the deepest spot keeps pace with the biggest gap</h2><p>Solid dots: every prime up to that point was checked. Rings: only the spot at a record gap further out was measured, so something deeper could be hiding in between.</p><div class="legend"><span><i style="background:var(--s1)"></i>Deepest row</span><span><i style="background:var(--s2)"></i>Biggest gap</span></div><div id="c2"></div></section>
+<div class="two">
+<section><h2>Most stretches settle fast</h2><p id="t3"></p><div id="c3"></div></section>
+<section><h2>Gaps love multiples of 6</h2><p>Share of all gaps in this run, by size. Multiples of 6 are highlighted; 30 is a multiple of 2, 3 and 5, so it stands out too.</p><div class="legend"><span><i style="background:var(--s1)"></i>Multiple of 6</span><span><i style="background:var(--ink2);opacity:.45"></i>Other</span></div><div id="c4"></div></section>
+</div>
+</main><div id="tip"></div>
+<script>
+const D=/*DATA*/null,$=i=>document.getElementById(i),n=x=>Number(x).toLocaleString('en-US'),big=s=>String(s).replace(/\B(?=(\d{3})+$)/g,','),big2=s=>String(s).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const sup=e=>String(e).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]),sci=x=>{const e=Math.floor(Math.log10(x)+1e-9),m=x/10**e;return Math.abs(m-1)<.005?'10'+sup(e):m.toFixed(2)+'×10'+sup(e)};
+const tip=$('tip');function show(ev,head,lines){tip.replaceChildren();const b=document.createElement('b');b.textContent=head;tip.append(b);for(const l of lines){const d=document.createElement('div');d.textContent=l;tip.append(d)}tip.style.opacity=1;const r=tip.getBoundingClientRect();tip.style.left=Math.min(ev.clientX+14,innerWidth-r.width-8)+'px';tip.style.top=Math.max(8,ev.clientY-r.height-12)+'px'}
+const hide=()=>tip.style.opacity=0;
+function el(p,t,a,txt){const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.append(e);return e}
+function frame(id,W,H,xd,yd,xt,yt,xl,yl,xf=n,yf=n){const L=58,R=20,T=24,B=46,s=el($(id),'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':yl+' against '+xl}),X=v=>L+(v-xd[0])/(xd[1]-xd[0])*(W-L-R),Y=v=>H-B-(v-yd[0])/(yd[1]-yd[0])*(H-T-B);
+ for(const v of yt){el(s,'line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--grid)'});el(s,'text',{x:L-8,y:Y(v)+4,'text-anchor':'end'},yf(v))}
+ for(const v of xt)el(s,'text',{x:X(v),y:H-B+18,'text-anchor':'middle'},xf(v));el(s,'text',{x:(L+W-R)/2,y:H-6,'text-anchor':'middle'},xl);el(s,'text',{x:0,y:11},yl);return{s,X,Y,W,H,L,R,T,B}}
+function nearest(f,pts,fn){const ring=el(f.s,'circle',{r:7,fill:'none',stroke:'var(--ink)','stroke-width':2,opacity:0});f.s.addEventListener('pointermove',ev=>{const r=f.s.getBoundingClientRect(),k=f.W/r.width,x=(ev.clientX-r.left)*k,y=(ev.clientY-r.top)*k;let b,bd=900;for(const p of pts){const d=(p.x-x)**2+(p.y-y)**2;if(d<bd){bd=d;b=p}}if(!b){hide();ring.setAttribute('opacity',0);return}ring.setAttribute('cx',b.x);ring.setAttribute('cy',b.y);ring.setAttribute('opacity',1);fn(ev,b.d)});f.s.addEventListener('pointerleave',()=>{hide();ring.setAttribute('opacity',0)})}
+function table(id,head,rows){const d=document.createElement('details'),s=document.createElement('summary'),w=document.createElement('div'),t=document.createElement('table');s.textContent='Show as table';w.className='tw';for(const[r,c]of[[head,'th'],...rows.map(r=>[r,'td'])]){const tr=t.insertRow();for(const v of r){const e=document.createElement(c);e.textContent=v;tr.append(e)}}w.append(t);d.append(s,w);$(id).append(d)}
+const range=(a,b,s)=>{const o=[];for(let v=a;v<=b+1e-9;v+=s)o.push(v);return o};
+if(D.reached>=1e17)$('h1').textContent='Gaps of gaps: 10¹⁶ to 10¹⁷, complete';$('sub').textContent=`Every prime from 10¹⁶ to ${sci(D.reached)}, checked on the RTX 5080. Hover over anything for details.`;
+for(const[v,l]of[[D.primes>=1e15?(D.primes/1e15).toFixed(2)+' quadrillion':(D.primes/1e12).toFixed(0)+' trillion','primes checked'],[n(D.deepest[0]),'deepest row'],[n(D.widest[0]),'biggest gap'],[n(D.median),'rows for a typical stretch to settle']]){const t=document.createElement('div');t.className='tile';const b=document.createElement('b'),s=document.createElement('span');b.textContent=v;s.textContent=l;t.append(b,s);$('tiles').append(t)}
+{const S=D.scatter,above=S.filter(p=>p[1]>p[0]).length;$('t1').textContent=`Each dot is the biggest gap in one slice of 10 trillion numbers (${n(S.length)} slices), with the depth measured at that gap. On the line, depth equals gap size; ${n(above)} dots sit above it.`;
+ const x0=Math.floor(Math.min(...S.map(p=>p[0]))/50)*50,x1=Math.ceil(Math.max(...S.map(p=>p[0]))/50)*50,y0=Math.floor(Math.min(...S.map(p=>p[1]))/100)*100,y1=Math.max(Math.ceil(Math.max(...S.map(p=>p[1]))/100)*100,x1),f=frame('c1',1100,520,[x0,x1],[y0,y1],range(x0,x1,50),range(y0,y1,100),'Gap size','Depth (rows)');
+ el(f.s,'line',{x1:f.X(x0),y1:f.Y(x0),x2:f.X(x1),y2:f.Y(x1),stroke:'var(--ink2)','stroke-width':1.5});el(f.s,'text',{x:f.X(x0)+8,y:f.Y(x0)-16,class:'lab'},'depth = gap');
+ const pts=S.map(d=>({x:f.X(d[0]),y:f.Y(d[1]),d}));for(const p of pts)el(f.s,'circle',{cx:p.x,cy:p.y,r:3.5,fill:'var(--s1)',opacity:.45});
+ const top=pts.reduce((a,b)=>b.d[1]>a.d[1]?b:a),wide=pts.reduce((a,b)=>b.d[0]>a.d[0]?b:a);for(const[p,t]of[[top,`deepest: ${n(top.d[1])}`],...(wide!==top?[[wide,`biggest gap: ${n(wide.d[0])}`]]:[])]){el(f.s,'circle',{cx:p.x,cy:p.y,r:5,fill:'var(--s1)',stroke:'var(--surface)','stroke-width':2});el(f.s,'text',{x:p.x-10,y:p===top?p.y-10:p.y+22,'text-anchor':p===top?'end':'middle',class:'lab'},t)}
+ nearest(f,pts,(e,d)=>show(e,`Depth ${n(d[1])}`,[`gap ${n(d[0])}`,`after ${big2(d[2])}`]));table('c1',['Gap','Depth','After prime'],[...S].sort((a,b)=>b[1]-a[1]).slice(0,40).map(d=>[n(d[0]),n(d[1]),big2(d[2])]))}
+{const A=D.size,B=D.ahead,lg=Math.log10,f=frame('c2',1100,440,[6,20.4],[0,2000],range(6,20,1),range(0,2000,500),'All numbers up to…','Rows, or gap size',e=>'10'+sup(e)),pts=[];
+ for(const[i,c]of[[1,'var(--s2)'],[2,'var(--s1)']]){el(f.s,'polyline',{points:A.map(d=>f.X(lg(d[0]))+','+f.Y(d[i])).join(' '),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round'});
+  for(const d of A){const x=f.X(lg(d[0])),y=f.Y(d[i]);el(f.s,'circle',{cx:x,cy:y,r:5,fill:c,stroke:'var(--surface)','stroke-width':2});pts.push({x,y,d})}
+  for(const d of B){const x=f.X(lg(d[0])),y=f.Y(d[i]);el(f.s,'circle',{cx:x,cy:y,r:4.5,fill:'var(--surface)',stroke:c,'stroke-width':2});pts.push({x,y,d})}}
+ const x=f.X(lg(D.reached));el(f.s,'line',{x1:x,x2:x,y1:f.T+8,y2:f.H-f.B,stroke:'var(--ink2)',opacity:.5});el(f.s,'text',{x:x-8,y:f.T+20,'text-anchor':'end',class:'lab'},D.reached>=1e17?'this run ends here':'this run is here');
+ const w=B.reduce((a,b)=>b[2]<a[2]?b:a,B[0]);if(w&&w[2]<700)el(f.s,'text',{x:f.X(lg(w[0]))+10,y:f.Y(w[2])+4,class:'lab'},`gap ${n(w[1])}, depth only ${n(w[2])}`);
+ nearest(f,pts,(e,d)=>show(e,`Depth ${n(d[2])}, gap ${n(d[1])}`,[(d[3]==='spot check'?'at ':'up to ')+sci(d[0]),d[3]]));table('c2',['Where','Biggest gap','Depth','Source'],[...A,...B].map(d=>[sci(d[0]),n(d[1]),n(d[2]),d[3]]))}
+{const S=D.blocks,lg=v=>Math.log10(Math.max(v,1));$('t3').textContent=`${(D.nblocks/1e9).toFixed(0)} billion stretches of about ${n(Math.round(D.primes/D.nblocks/100)*100)} primes, by depth. Half settle by row ${D.median} and 99% by row ${D.q99}. Each gridline is 1,000 times more.`;
+ const x1=Math.ceil((D.deepest[0]+20)/100)*100,f=frame('c3',540,340,[0,x1],[0,12],range(0,x1,200),[0,3,6,9,12],'Depth (rows)','Number of stretches',n,v=>['1','1K','1M','1B','1T'][v/3]),w=f.X(20)-f.X(0)-2;
+ for(const[k,v]of S){const y=Math.min(f.Y(lg(v)),f.H-f.B-2),b=el(f.s,'rect',{x:f.X(k)+1,y,width:w,height:f.H-f.B-y,fill:'var(--s1)',rx:1.5}),h=el(f.s,'rect',{x:f.X(k),y:f.T,width:w+2,height:f.H-f.B-f.T,fill:'transparent'});h.addEventListener('pointermove',e=>{b.setAttribute('opacity',.7);show(e,n(v)+(v===1?' stretch':' stretches'),[`depth ${k} to ${k+19}`])});h.addEventListener('pointerleave',()=>{b.setAttribute('opacity',1);hide()})}
+ table('c3',['Depth','Stretches'],S.map(([k,v])=>[`${k}–${k+19}`,n(v)]))}
+{const S=D.gaps,f=frame('c4',540,340,[0,122],[0,8],range(6,120,12),[0,2,4,6,8],'Gap size','Share of all gaps',n,v=>v+'%');
+ for(const[g,p,c]of S){const x=f.X(g)-3,y=f.Y(p),six=g%6===0,b=el(f.s,'rect',{x,y,width:5.6,height:f.H-f.B-y,rx:1.5,fill:six?'var(--s1)':'var(--ink2)',opacity:six?1:.45}),h=el(f.s,'rect',{x:x-1,y:f.T,width:7.6,height:f.H-f.B-f.T,fill:'transparent'});h.addEventListener('pointermove',e=>show(e,p.toFixed(2)+'% of gaps',[`gap ${g}`,n(c)+' times']));h.addEventListener('pointerleave',hide);if(g===6||g===30)el(f.s,'text',{x:x+3,y:y-6,'text-anchor':'middle',class:'lab'},g)}
+ table('c4',['Gap','Share','Count'],S.map(([g,p,c])=>[g,p.toFixed(2)+'%',n(c)]))}
+$('t5').textContent=`The real triangle below the ${n(D.pic.gap)} gap after ${big2(D.pic.at)}. One pixel per number, row 1 at the top: dark is 0, blue is 2, orange is anything bigger (drawn 3 pixels wide; brighter means bigger). The gap keeps copying itself in a fractal while each row wears it down, until the last piece gives out at row ${n(D.pic.depth)}.`;
+$('t6').textContent='The gap of 1,198 after 55,350,776,431,903,243, which this run has '+(D.reached>55350776431903243?'now passed':'not reached yet')+'. It is bigger, but everything is down to 0s and 2s by row 439.';
+</script></body></html>

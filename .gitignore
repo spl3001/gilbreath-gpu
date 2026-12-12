@@ -1,0 +1,7 @@
+build/*.exe
+build/gilbreath
+build/brute
+check/
+*.jsonl
+!results/**/*.jsonl
+__pycache__/
