@@ -131,6 +131,13 @@ start of a chunk the program uses 8192 columns of history, its maximum, and `mer
 that condition, separate chunks and ranges join exactly. A run starting at 0 also checks directly that the first 8192 rows start
 with 1. See the comment at the top of `src/gilbreath.cpp` and [WRITEUP.md](WRITEUP.md).
 
+## Thanks
+
+Thanks to [Jean-François Colonna](https://www.lactamme.polytechnique.fr/descripteurs/GilbreathConjecture.01.Ang.html), who
+keeps the record of verifications and put this project in touch with Lilian Delaveau, and to
+[Lilian Delaveau](https://github.com/lilian-miakito), whose verification to 10^16 the 10^17 run builds on, and for
+discussions of methods and results.
+
 ## License
 
 MIT, see `LICENSE`. The software was written with the help of an AI coding assistant (Claude, by Anthropic). The author
